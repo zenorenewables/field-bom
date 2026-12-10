@@ -141,7 +141,7 @@ footer{text-align:center;color:#9aa4ae;font-size:12px;margin:16px 0}
 
 <script>
 var S = { token: '', name: '', jobs: [], branch: 'All', job: null, draft: {}, tab: 'bom', today: '', q: '', back: 30, ahead: 30 };
-var MAX_ROWS = 300;
+var MAX_ROWS = 2000; /* every job fits: all 1,280 draw in about 0.1 s on a phone-sized test */
 var API = 'https:' + '/' + '/script.google.com/macros/s/AKfycbxamNwB5TImvb_WjUimaup4IF36gKxByzLKktdv-lhx1mp9o91Y0do6FAiWU1wy9BI8/exec';
 var DEC_RE = /rodent|mesh|wire|cable|conduit|metre|meter/i;
 

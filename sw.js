@@ -1,6 +1,6 @@
 /* Field BOM page cache: the page opens with no signal. Always tries the network first so a new
    version shows at once when there is signal. Data calls (POST to Apps Script) are never cached. */
-var CACHE = 'fieldbom-v3';
+var CACHE = 'fieldbom-v4';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

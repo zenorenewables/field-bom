@@ -25,6 +25,7 @@ button.sec{background:#fff;color:#0b5d3b;border:2px solid #0b5d3b}
 button.warn{background:#9a3412}
 button:disabled{opacity:.45}
 .row2{display:flex;gap:8px}
+#more button{font-size:15px;padding:12px 8px}
 .row2>*{flex:1}
 .chips{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
 .chip{flex:1;min-width:60px;text-align:center;padding:10px 4px;border:2px solid #0b5d3b;border-radius:20px;color:#0b5d3b;font-weight:bold;cursor:pointer;background:#fff}
@@ -99,6 +100,7 @@ footer{text-align:center;color:#9aa4ae;font-size:12px;margin:16px 0}
   <div class="chips" id="chips"></div>
   <div class="muted" id="listNote" style="margin:4px 2px 8px"></div>
   <div class="list" id="jobList"></div>
+  <div class="row2" id="more"><button class="sec" id="btBack30">Show 30 more days back</button><button class="sec" id="btAhead30">Show 30 more days ahead</button></div>
   <div id="outboxNote" class="card hide"></div>
 </section>
 
@@ -138,7 +140,8 @@ footer{text-align:center;color:#9aa4ae;font-size:12px;margin:16px 0}
 <div id="toast" class="hide"></div>
 
 <script>
-var S = { token: '', name: '', jobs: [], branch: 'All', job: null, draft: {}, tab: 'bom', today: '', q: '' };
+var S = { token: '', name: '', jobs: [], branch: 'All', job: null, draft: {}, tab: 'bom', today: '', q: '', back: 30, ahead: 30 };
+var MAX_ROWS = 300;
 var API = 'https:' + '/' + '/script.google.com/macros/s/AKfycbxamNwB5TImvb_WjUimaup4IF36gKxByzLKktdv-lhx1mp9o91Y0do6FAiWU1wy9BI8/exec';
 var DEC_RE = /rodent|mesh|wire|cable|conduit|metre|meter/i;
 
@@ -235,20 +238,22 @@ function renderJobs() {
   var q = S.q.toLowerCase().replace(/\s+/g, ' ').trim();
   var list = S.jobs.filter(function (j) {
     if (S.branch !== 'All' && j[1] !== S.branch) return false;
-    if (q) return /^\d+$/.test(q) ? String(j[0]).indexOf(q) > -1 : String(j[4] || '').toLowerCase().indexOf(q) > -1;
-    var d = dayDiff(j[2]); return d >= -30 && d <= 30;
+    if (q) return String(j[4] || '').toLowerCase().indexOf(q) > -1 || (/^\d+$/.test(q) && String(j[0]).indexOf(q) > -1);
+    var d = dayDiff(j[2]); return d >= -S.back && d <= S.ahead;
   });
   list.sort(function (a, b) { return Math.abs(dayDiff(a[2])) - Math.abs(dayDiff(b[2])) || dayDiff(a[2]) - dayDiff(b[2]); });
-  if (q) list = list.slice(0, 60);
-  $('listNote').textContent = q ? list.length + ' job' + (list.length === 1 ? '' : 's') + ' matching "' + S.q.trim() + '". Names are searched for jobs from 30 days ago to 30 days ahead.'
-    : list.length + ' jobs starting from 30 days ago to 30 days ahead, closest dates first. Search above by job number or project name.';
+  var total = list.length;
+  list = list.slice(0, q ? 60 : MAX_ROWS);
+  $('listNote').textContent = q ? (total > 60 ? 'First 60 of ' + total : total) + ' job' + (total === 1 ? '' : 's') + ' matching "' + S.q.trim() + '" across every BOM, closest dates first.'
+    : total + ' jobs starting from ' + S.back + ' days ago to ' + S.ahead + ' days ahead, closest dates first' + (total > MAX_ROWS ? ' (showing the closest ' + MAX_ROWS + ')' : '') + '. Search above by job number or project name.';
   $('jobList').innerHTML = list.map(function (j) {
     var d = dayDiff(j[2]);
     var when = d === 0 ? 'Today' : (d === 1 ? 'Tomorrow' : (d === -1 ? 'Yesterday' : niceDate(j[2])));
     return '<div class="job" data-j="' + esc(j[0]) + '"><div><div class="n">' + esc(j[0]) + (j[3] > 1 ? '<span class="pill w">' + j[3] + ' tabs</span>' : '') + '</div>' +
       (j[4] ? '<div class="p">' + esc(j[4]) + '</div>' : '') + '</div>' +
       '<div class="d">' + esc(j[1]) + '<br>' + esc(when) + '</div></div>';
-  }).join('') || '<div class="card muted">' + (q ? 'No job matches. For an older or later job, type its job number and press Open.' : 'No jobs in this window.') + '</div>';
+  }).join('') || '<div class="card muted">' + (q ? 'No job matches. Check the spelling, or type the job number.' : 'No jobs in this window.') + '</div>';
+  $('more').classList.toggle('hide', !!q);
   Array.prototype.forEach.call(document.querySelectorAll('.job'), function (el) { el.onclick = function () { openJob(el.getAttribute('data-j')); }; });
   renderOutbox();
 }
@@ -261,6 +266,8 @@ $('btOpen').onclick = function () {
   $('jobErr').textContent = hits.length ? 'Tap the job in the list below.' : 'Type a 5 or 6 digit job number, or part of the project name.';
 };
 $('inJob').oninput = function () { S.q = $('inJob').value; renderJobs(); };
+$('btBack30').onclick = function () { S.back += 30; renderJobs(); };
+$('btAhead30').onclick = function () { S.ahead += 30; renderJobs(); };
 $('inJob').onkeydown = function (e) { if (e.key === 'Enter') $('btOpen').click(); };
 
 /* ---------- one job ---------- */

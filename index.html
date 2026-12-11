@@ -247,7 +247,7 @@ function renderJobs() {
   $('jobList').innerHTML = list.map(function (j) {
     var d = dayDiff(j[2]);
     var when = d === 0 ? 'Today' : (d === 1 ? 'Tomorrow' : (d === -1 ? 'Yesterday' : niceDate(j[2])));
-    return '<div class="job" data-j="' + esc(j[0]) + '"><div><div class="n">' + esc(j[0]) + (j[3] > 1 ? '<span class="pill w">' + j[3] + ' tabs</span>' : '') + '</div>' +
+    return '<div class="job" data-j="' + esc(j[0]) + '"><div><div class="n">' + esc(j[0]) + (j[3] > 1 ? '<span class="pill w">' + j[3] + ' tabs</span>' : '') + (j[5] ? '<span class="pill w">Cancelled</span>' : '') + '</div>' +
       (j[4] ? '<div class="p">' + esc(j[4]) + '</div>' : '') + '</div>' +
       '<div class="d">' + esc(j[1]) + '<br>' + esc(when) + '</div></div>';
   }).join('') || '<div class="card muted">' + (q ? 'No job matches. Check the spelling, or type the job number.' : 'No jobs found.') + '</div>';
@@ -283,7 +283,7 @@ function renderJob() {
     (j.copies > 1 ? '<span class="pill w">' + j.copies + ' tabs</span>' : '') + '</div>' +
     '<div>' + esc(j.project) + '</div><div class="muted">Start ' + esc(niceDate(j.start)) + (j.start ? ' (' + esc(j.start) + ')' : '') + ' &middot; ' + esc(j.fileName) + '</div>' +
     (j.copies > 1 ? '<div class="err" style="font-weight:normal">This job has ' + j.copies + ' tabs. You are changing the one in ' + esc(j.fileName) + '. The office will be told.</div>' : '') +
-    (j.readOnly ? '<div class="err" style="font-weight:normal">Test mode: you can look at this job, but only test job 225109 can be changed until the app goes live.</div>' : '') +
+    (j.readOnly ? '<div class="err" style="font-weight:normal">' + (j.lost ? 'HubSpot shows this job as Closed Lost (cancelled), so it cannot be changed here. If it was installed, ask the office.' : 'Test mode: you can look at this job, but only test job 225109 can be changed until the app goes live.') + '</div>' : '') +
     '<a class="muted" id="aJobs" style="text-decoration:underline;cursor:pointer">&larr; Job list</a>';
   $('aJobs').onclick = function () { show('sJobs'); renderJobs(); };
   renderMine();
